@@ -1,0 +1,6 @@
+*.glb
+*.gltf
+*.ply
+*.splat
+captures/
+.DS_Store

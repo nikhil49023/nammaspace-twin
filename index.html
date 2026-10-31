@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>Anvaya Twin Viewer</title>
+<style>
+  :root {
+    --bg: #14110f; --panel: rgba(24, 20, 17, 0.82); --line: rgba(255, 240, 220, 0.12);
+    --text: #f3ece2; --muted: #b9ad9c; --accent: #c9a25b; --accent-ink: #1b150d;
+    --radius: 14px; --gutter: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
+    padding: calc(env(safe-area-inset-top) + 12px) var(--gutter) 12px;
+    background: linear-gradient(var(--bg), rgba(20,17,15,0)); z-index: 5; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .brand { font-weight: 600; letter-spacing: .14em; font-size: 12px; color: var(--accent); }
+  h1 { margin: 0; font-size: 16px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tools button { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+  .tools button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  #minimap { position: fixed; right: var(--gutter); bottom: calc(env(safe-area-inset-bottom) + var(--gutter));
+    width: 180px; height: 180px; border-radius: var(--radius); background: var(--panel);
+    border: 1px solid var(--line); z-index: 4; cursor: crosshair; }
+  #stats { position: fixed; left: var(--gutter); bottom: calc(env(safe-area-inset-bottom) + var(--gutter));
+    font: 12px/1.5 ui-monospace, monospace; color: var(--muted); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; z-index: 4; white-space: pre; }
+  #hint { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 13px; z-index: 4;
+    transition: opacity .6s; text-align: center; max-width: calc(100% - 2 * var(--gutter)); }
+  #hint.gone { opacity: 0; pointer-events: none; }
+
+  #loader { position: fixed; inset: 0; display: none; place-items: center; background: var(--bg); z-index: 10; }
+  #loader.on { display: grid; }
+  .load-box { width: min(320px, calc(100% - 2 * var(--gutter))); text-align: center; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 14px 0 8px; }
+  #loadBar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #err { color: #f0a08a; min-height: 1.4em; }
+  #drop { position: fixed; inset: 0; display: none; place-items: center; background: rgba(20,17,15,.9);
+    border: 2px dashed var(--accent); z-index: 20; font-size: 18px; }
+  body.dragging #drop { display: grid; }
+  @media (max-width: 600px) { #minimap { width: 120px; height: 120px; } #stats { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.min.js",
+  "three/addons/": "./vendor/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header>
+  <span class="brand">ANVAYA</span>
+  <h1 id="title">Digital Twin</h1>
+  <div class="tools">
+    <button id="btnWalk" aria-pressed="true" title="First-person walk (V)">Walk</button>
+    <button id="btnOverview" aria-pressed="false" title="Orbit overview (V)">Overview</button>
+    <button id="btnUnlit" aria-pressed="true" title="Show scan colours as captured (L)">Captured light</button>
+    <button id="btnReset" title="Return to start (R)">Reset</button>
+  </div>
+</header>
+<canvas id="minimap" aria-label="Top-down map: click to jump"></canvas>
+<div id="stats"></div>
+<div id="hint"></div>
+<div id="loader" class="on"><div class="load-box">
+  <div id="loadText">Loading digital twin…</div>
+  <div class="bar"><div id="loadBar"></div></div>
+  <div id="err" role="alert"></div>
+</div></div>
+<div id="drop">Drop a .glb scan to view it</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
